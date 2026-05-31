@@ -1,0 +1,170 @@
+version: "3.9"
+
+networks:
+  restaurant-net:
+    driver: bridge
+
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - ORDER_SERVICE_URL=http://order-service:8001
+      - MENU_SERVICE_URL=http://menu-service:8002
+      - BILLING_SERVICE_URL=http://billing-service:8003
+      - TABLE_SERVICE_URL=http://table-service:8004
+      - STORE_SERVICE_URL=http://store-service:8005
+      - DELIVERY_SERVICE_URL=http://delivery-service:8006
+      - JWT_SECRET=replace-with-a-strong-random-secret
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRE_MINUTES=60
+    depends_on:
+      order-service:
+        condition: service_healthy
+      menu-service:
+        condition: service_healthy
+      billing-service:
+        condition: service_healthy
+      table-service:
+        condition: service_healthy
+      store-service:
+        condition: service_healthy
+      delivery-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "8001:8001"
+    environment:
+      - SERVICE_NAME=order-service
+      - SERVICE_PORT=8001
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8001/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  menu-service:
+    build: ./menu-service
+    ports:
+      - "8002:8002"
+    environment:
+      - SERVICE_NAME=menu-service
+      - SERVICE_PORT=8002
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8002/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  billing-service:
+    build: ./billing-service
+    ports:
+      - "8003:8003"
+    environment:
+      - SERVICE_NAME=billing-service
+      - SERVICE_PORT=8003
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8003/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  table-service:
+    build: ./table-service
+    ports:
+      - "8004:8004"
+    environment:
+      - SERVICE_NAME=table-service
+      - SERVICE_PORT=8004
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8004/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  store-service:
+    build: ./store-service
+    ports:
+      - "8005:8005"
+    environment:
+      - SERVICE_NAME=store-service
+      - SERVICE_PORT=8005
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8005/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  delivery-service:
+    build: ./delivery-service
+    ports:
+      - "8006:8006"
+    environment:
+      - SERVICE_NAME=delivery-service
+      - SERVICE_PORT=8006
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8006/health').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "8007:8007"
+    environment:
+      - SERVICE_NAME=user-service
+      - SERVICE_PORT=8007
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGO_DB_NAME=restaurant
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8007/').getcode()==200 else 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - restaurant-net
